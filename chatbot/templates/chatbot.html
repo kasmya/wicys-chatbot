@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WiCyS Companion</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+        
+        :root {
+            --purple-primary: #6a0dad;
+            --purple-secondary: #9b6bcc;
+            --purple-light: #b794d4;
+            --pink-accent: #e75480;
+            --background-light: #f8f5ff;
+            --background-white: #ffffff;
+            --text-dark: #333333;
+            --text-medium: #555555;
+            --gray-light: #f0ebf8;
+            --gray: #d4cce6;
+            --gray-dark: #8e7aa3;
+            --green-accent: #4caf50;
+        }
+        
+        body {
+            background: linear-gradient(135deg, var(--background-light) 0%, var(--background-white) 50%, var(--background-light) 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .chatbot-container {
+            width: 100%;
+            max-width: 480px;
+            height: 90vh;
+            max-height: 750px;
+            background: var(--background-white);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 8px 32px rgba(106, 13, 173, 0.12);
+            display: flex;
+            flex-direction: column;
+            border: 3px solid #b794d4;
+        }
+        
+        .chat-header {
+            background: linear-gradient(90deg, #c8e6c9 0%, #a5d6a7 20%, #81c784 40%, #9b6bcc 70%, #6a0dad 100%);
+            color: var(--background-white);
+            padding: 20px 24px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        
+        .logo-container {
+            width: 56px;
+            height: 56px;
+            background: var(--background-white);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 3px 10px rgba(106, 13, 173, 0.15);
+            flex-shrink: 0;
+            font-size: 32px;
+        }
+        
+        .header-content {
+            flex: 1;
+        }
+        
+        .header-content h1 {
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: -0.2px;
+            margin-bottom: 2px;
+        }
+        
+        .header-subtitle {
+            font-size: 12px;
+            opacity: 0.9;
+            font-weight: 400;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.7; transform: scale(1.1); }
+        }
+        
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background: var(--gray-light);
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        
+        .message {
+            max-width: 88%;
+            padding: 14px 18px;
+            border-radius: 18px;
+            line-height: 1.75;
+            letter-spacing: 0.15px;
+            animation: slideIn 0.35s ease;
+            word-wrap: break-word;
+            font-size: 16px;
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .user-message {
+            background: linear-gradient(135deg, var(--purple-primary), var(--purple-secondary));
+            color: var(--background-white);
+            align-self: flex-end;
+            border-bottom-right-radius: 6px;
+            box-shadow: 0 2px 8px rgba(106, 13, 173, 0.2);
+        }
+        
+        .bot-message {
+            background: var(--background-white);
+            color: var(--text-dark);
+            align-self: flex-start;
+            border-bottom-left-radius: 6px;
+            border: 1px solid var(--gray);
+            box-shadow: 0 1px 4px rgba(106, 13, 173, 0.06);
+        }
+        
+        .bot-message p {
+            margin: 8px 0;
+        }
+        
+        .bot-message p:first-child {
+            margin-top: 0;
+        }
+        
+        .bot-message p:last-child {
+            margin-bottom: 0;
+        }
+        
+        .bot-message strong {
+            color: var(--purple-primary);
+        }
+        
+        .bot-message ul, .bot-message ol {
+            margin: 8px 0;
+            padding-left: 20px;
+        }
+        
+        .bot-message li {
+            margin: 4px 0;
+        }
+        
+        .quick-actions-container {
+            background: var(--background-white);
+            border-top: 1px solid var(--gray);
+            border-bottom: 1px solid var(--gray);
+            transition: all 0.3s ease;
+        }
+        
+        .quick-actions-header {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            padding: 0;
+        }
+        
+        .quick-actions-title-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            padding: 12px 20px;
+            background: linear-gradient(135deg, var(--purple-primary), var(--purple-secondary));
+            color: var(--background-white);
+        }
+        
+        .quick-actions-ombre {
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, #c8e6c9 0%, #a5d6a7 20%, #81c784 40%, #9b6bcc 70%, #6a0dad 100%);
+        }
+        
+        .quick-actions-title {
+            font-size: 14px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .quick-actions-toggle {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            border-radius: 50%;
+            width: 28px;
+            height: 28px;
+            cursor: pointer;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+        
+        .quick-actions-toggle:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        .quick-actions-toggle.collapsed {
+            transform: rotate(-90deg);
+        }
+        
+        .quick-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding: 16px 20px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .quick-actions.collapsed {
+            padding: 0 20px;
+            max-height: 0;
+            opacity: 0;
+        }
+        
+        .quick-btn {
+            background: linear-gradient(135deg, var(--purple-secondary) 0%, var(--purple-primary) 100%);
+            color: var(--background-white);
+            border: none;
+            border-radius: 20px;
+            padding: 10px 18px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            box-shadow: 0 2px 8px rgba(106, 13, 173, 0.2);
+        }
+        
+        .quick-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(106, 13, 173, 0.3);
+        }
+        
+        .quick-btn:active {
+            transform: translateY(0);
+        }
+        
+        .chat-input-container {
+            padding: 16px 20px;
+            background: var(--background-white);
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+        
+        #userInput {
+            flex: 1;
+            padding: 14px 20px;
+            border: 2px solid var(--gray);
+            border-radius: 24px;
+            font-size: 15px;
+            outline: none;
+            transition: all 0.3s;
+            background: var(--background-light);
+            color: var(--text-dark);
+        }
+        
+        #userInput:focus {
+            border-color: var(--purple-secondary);
+            background: var(--background-white);
+            box-shadow: 0 0 0 4px rgba(155, 107, 204, 0.15);
+        }
+        
+        #sendBtn {
+            background: linear-gradient(135deg, var(--purple-primary) 0%, var(--purple-secondary) 100%);
+            color: var(--background-white);
+            border: none;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            cursor: pointer;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 3px 10px rgba(106, 13, 173, 0.3);
+            transition: all 0.3s;
+            flex-shrink: 0;
+        }
+        
+        #sendBtn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 15px rgba(106, 13, 173, 0.4);
+        }
+        
+        #sendBtn:active {
+            transform: scale(0.98);
+        }
+        
+        .typing {
+            display: flex;
+            gap: 5px;
+            padding: 14px 18px;
+            background: var(--background-white);
+            border-radius: 18px;
+            align-self: flex-start;
+            width: fit-content;
+            border: 1px solid var(--gray);
+            box-shadow: 0 1px 4px rgba(106, 13, 173, 0.06);
+        }
+        
+        .typing span {
+            width: 8px;
+            height: 8px;
+            background: var(--purple-secondary);
+            border-radius: 50%;
+            animation: bounce 1.4s infinite ease-in-out;
+        }
+        
+        .typing span:nth-child(1) { animation-delay: 0s; }
+        .typing span:nth-child(2) { animation-delay: 0.2s; }
+        .typing span:nth-child(3) { animation-delay: 0.4s; }
+        
+        @keyframes bounce {
+            0%, 60%, 100% { transform: translateY(0); opacity: 0.5; }
+            30% { transform: translateY(-8px); opacity: 1; }
+        }
+        
+        .chat-messages::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        .chat-messages::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        
+        .chat-messages::-webkit-scrollbar-thumb {
+            background: var(--gray);
+            border-radius: 3px;
+        }
+        
+        .chat-messages::-webkit-scrollbar-thumb:hover {
+            background: var(--gray-dark);
+        }
+        
+        @media (max-width: 520px) {
+            .chatbot-container {
+                height: 95vh;
+                max-height: none;
+                border-radius: 14px;
+            }
+            .quick-actions {
+                padding: 12px 16px;
+                gap: 6px;
+            }
+            .quick-btn {
+                padding: 8px 14px;
+                font-size: 12px;
+            }
+            .chat-header {
+                padding: 16px 20px;
+            }
+            .logo-container {
+                width: 52px;
+                height: 52px;
+            }
+            .header-content h1 {
+                font-size: 17px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="chatbot-container">
+        <div class="chat-header">
+            <div class="logo-container">
+                👩‍💻
+            </div>
+            <div class="header-content">
+                <h1>WiCyS Companion</h1>
+                <div class="header-subtitle">Here to help you!</div>
+            </div>
+        </div>
+        
+        <div class="chat-messages" id="chatMessages">
+            <div class="message bot-message">
+                <p>👋 <strong>Welcome! I'm your WiCyS Companion!</strong></p>
+                <p>I'm here to help you discover everything about WiCyS India — from membership to events, student chapters, and more.</p>
+                <p style="margin-top: 12px; color: var(--text-medium);">What would you like to explore today?</p>
+            </div>
+        </div>
+        
+        <div class="quick-actions-container">
+            <div class="quick-actions-header" onclick="toggleQuickActions()">
+                <div class="quick-actions-title-bar">
+                    <div class="quick-actions-title">
+                        💡 Suggested Questions
+                    </div>
+                    <button class="quick-actions-toggle" id="quickActionsToggle">
+                        ▼
+                    </button>
+                </div>
+                <div class="quick-actions-ombre"></div>
+            </div>
+            <div class="quick-actions" id="quickActions">
+                <button class="quick-btn" onclick="askQuestion('leadership')">👥 Meet the Team</button>
+                <button class="quick-btn" onclick="askQuestion('membership')">🎫 Join WiCyS</button>
+                <button class="quick-btn" onclick="askQuestion('chapters')">🎓 Student Chapters</button>
+                <button class="quick-btn" onclick="askQuestion('events')">📅 Upcoming Events</button>
+                <button class="quick-btn" onclick="askQuestion('contact')">📧 Get in Touch</button>
+                <button class="quick-btn" onclick="askQuestion('programs')">💼 Programs</button>
+                <button class="quick-btn" onclick="askQuestion('about')">❓ What is WiCyS</button>
+            </div>
+        </div>
+        
+        <div class="chat-input-container">
+            <input type="text" id="userInput" placeholder="Ask about WiCyS India..." autocomplete="off">
+            <button id="sendBtn">➤</button>
+        </div>
+    </div>
+
+    <script>
+        let conversationHistory = [];
+        let isProcessing = false;
+        let quickActionsExpanded = true;
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('sendBtn').addEventListener('click', sendMessage);
+            document.getElementById('userInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') sendMessage();
+            });
+        });
+        
+        function toggleQuickActions() {
+            const actionsDiv = document.getElementById('quickActions');
+            const toggleBtn = document.getElementById('quickActionsToggle');
+            
+            quickActionsExpanded = !quickActionsExpanded;
+            
+            if (quickActionsExpanded) {
+                actionsDiv.classList.remove('collapsed');
+                toggleBtn.classList.remove('collapsed');
+                toggleBtn.textContent = '▼';
+            } else {
+                actionsDiv.classList.add('collapsed');
+                toggleBtn.classList.add('collapsed');
+                toggleBtn.textContent = '▲';
+            }
+        }
+        
+        function formatMessage(text) {
+            // Convert markdown-style formatting to HTML
+            let html = text
+                // Bold text
+                .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                // Line breaks to paragraphs
+                .split('\n\n')
+                .map(p => {
+                    // Convert list items
+                    if (p.startsWith('•') || p.startsWith('-')) {
+                        const items = p.split('\n').map(item => 
+                            `<li>${item.replace(/^[•-]\s*/, '')}</li>`
+                        ).join('');
+                        return `<ul>${items}</ul>`;
+                    }
+                    // Numbered lists
+                    if (/^\d+\./.test(p)) {
+                        const items = p.split('\n').map(item => {
+                            const match = item.match(/^\d+\.\s*(.*)/);
+                            return match ? `<li>${match[1]}</li>` : '';
+                        }).join('');
+                        return `<ol>${items}</ol>`;
+                    }
+                    return `<p>${p.replace(/\n/g, '<br>')}</p>`;
+                })
+                .join('');
+            return html;
+        }
+        
+        function sendMessage() {
+            if (isProcessing) return;
+            
+            const input = document.getElementById('userInput');
+            const message = input.value.trim();
+            
+            if (!message) return;
+            
+            isProcessing = true;
+            addMessage(message, 'user');
+            input.value = '';
+            
+            showTyping();
+            
+            fetch('/api/chat', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ message: message })
+            })
+            .then(response => response.json())
+            .then(data => {
+                hideTyping();
+                addMessage(data.response, 'bot');
+                
+                conversationHistory.push({
+                    user: message,
+                    bot: data.response,
+                    timestamp: new Date().toISOString()
+                });
+            })
+            .catch(error => {
+                hideTyping();
+                addMessage("Sorry, I'm having trouble connecting. Please try again.", 'bot');
+                console.error('Error:', error);
+            })
+            .finally(() => {
+                isProcessing = false;
+            });
+        }
+        
+        function askQuestion(type) {
+            const questions = {
+                'leadership': 'Who are the leaders of WiCyS India?',
+                'membership': 'How can I join WiCyS India? What are the membership benefits?',
+                'chapters': 'Which Indian universities have WiCyS student chapters?',
+                'events': 'What upcoming events and programs does WiCyS have?',
+                'contact': 'How do I contact WiCyS India?',
+                'programs': 'What programs does WiCyS offer? Include scholarships and mentorship.',
+                'about': 'What is WiCyS and what does it do?'
+            };
+            
+            if (questions[type]) {
+                addMessage(questions[type], 'user');
+                showTyping();
+                
+                setTimeout(() => {
+                    fetch('/api/chat', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ message: questions[type] })
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        hideTyping();
+                        addMessage(data.response, 'bot');
+                    });
+                }, 400);
+            }
+        }
+        
+        function addMessage(text, sender) {
+            const messagesDiv = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}-message`;
+            
+            if (sender === 'bot') {
+                // Format bot messages with HTML
+                messageDiv.innerHTML = formatMessage(text);
+            } else {
+                // User messages as plain text
+                messageDiv.textContent = text;
+            }
+            
+            messagesDiv.appendChild(messageDiv);
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+        
+        function showTyping() {
+            const messagesDiv = document.getElementById('chatMessages');
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'typing';
+            typingDiv.id = 'typingIndicator';
+            typingDiv.innerHTML = '<span></span><span></span><span></span>';
+            messagesDiv.appendChild(typingDiv);
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+        
+        function hideTyping() {
+            const typingIndicator = document.getElementById('typingIndicator');
+            if (typingIndicator) {
+                typingIndicator.remove();
+            }
+        }
+    </script>
+</body>
+</html>
+
